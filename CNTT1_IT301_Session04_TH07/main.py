@@ -4,44 +4,55 @@ from doi_tien import money, parse_amount, count_ways_v1, count_ways_v2, fewest_n
 AMOUNTS = (500000, 1000000, 1500000)
 history = []
 
+
 def best_choice():
     global history
     try:
-        amount = int(input("Nhap so tien: "))
-        if amount < 10000 or amount > 3000000:
-            raise ValueError
-        else:
-            history.append(amount)
-            lst = fewest_notes(amount)
-            for i in lst:
-                print(f"Menh gia: {money(i[0])} So luong {i[1]}")
-    except ValueError:
-        print("Lỗi: So tien can phai la so nguyen duong va can it nhat 10000 va it hon 3000000")
+        text = input("Số tiền đổi (đồng): ")
+        amount = parse_amount(text)
+        history.append(amount)
+        lst = fewest_notes(amount)
+        parts = [f"{i[1]} tờ {money(i[0])}" for i in lst]
+        print("Đổi: " + ", ".join(parts))
+    except ValueError as e:
+        print(f"Lỗi: {e}")
+
 
 def exchange_counts():
-    global history
+    print("1. Giải pháp 1  2. Giải pháp 2")
+    choice = input("Chọn giải pháp: ").strip()
+    if choice not in ("1", "2"):
+        print("Lựa chọn không hợp lệ.")
+        return
     try:
-        amount = int(input("Nhap so tien"))
-        if amount < 10000:
-            raise ValueError
+        text = input("Số tiền đổi (đồng): ")
+        amount = parse_amount(text)
+        if choice == "1":
+            ways = count_ways_v1(amount)
         else:
-            history.append(amount)
-            print(count_ways_v2(amount))
-    except ValueError:
-        print("Lỗi: So tien can phai la so nguyen duong va can it nhat 10000")
+            ways = count_ways_v2(amount)
+        print(f"Có {ways} cách đổi {money(amount)}.")
+    except ValueError as e:
+        print(f"Lỗi: {e}")
+
 
 def print_history(i=0):
-    if i>= len(history):
-        return 0
-    else:
-        print(history[i])
-    return print_history(i+1)
+    if len(history) == 0:
+        print("Chưa có lượt đổi nào.")
+        return
+    if i >= len(history):
+        return
+    print(f"Đã đổi: {money(history[i])}")
+    print_history(i + 1)
+
 
 def benchmark_test():
-    print("số tiền | giải pháp 1 (ms) | giải pháp 2 (ms)") 
-    lst = benchmark(AMOUNTS,3)
+    print("số tiền | giải pháp 1 (ms) | giải pháp 2 (ms)")
+    lst = benchmark(AMOUNTS, 3)
     for i in range(len(lst)):
-        print(f"{money(AMOUNTS[i])}đ | {lst[i][1]} | {lst[i][2]}")
+        print(f"{money(AMOUNTS[i])} | {lst[i][1]} | {lst[i][2]}")
+
+
 def show_menu():
     """Có sẵn. In menu chính."""
     print()
@@ -58,7 +69,7 @@ def main():
     while True:
         show_menu()
         try:
-            decision = int(input("Nhap lua chon: "))
+            decision = int(input("Chọn chức năng (1-5): "))
             match decision:
                 case 1:
                     best_choice()
@@ -69,12 +80,12 @@ def main():
                 case 4:
                     benchmark_test()
                 case 5:
-                    print("Thanks for using")
+                    print("Chúc mừng năm mới! Hẹn gặp lại.")
                     break
                 case _:
-                    print("Lỗi: Chi chon so nguyen tu 1 den 5")
+                    print("Lựa chọn không hợp lệ, vui lòng nhập số từ 1 đến 5.")
         except ValueError:
-            print("Lỗi: Chi chon so nguyen tu 1 den 5")
+            print("Lựa chọn không hợp lệ, vui lòng nhập số từ 1 đến 5.")
 
 
 if __name__ == "__main__":

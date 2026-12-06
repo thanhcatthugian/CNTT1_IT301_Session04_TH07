@@ -24,41 +24,40 @@ def parse_amount(text):
 
 def count_ways_v1(amount, i=0):
     """Giải pháp 1. Số cách đổi amount bằng các mệnh giá DENOMS[i:]. Đệ quy."""
-    if i>= len(DENOMS) or amount < 0:
+    if i >= len(DENOMS) or amount < 0:
         return 0
-    elif amount==0:
+    elif amount == 0:
         return 1
-    inculde = count_ways_v1(amount-DENOMS[i],i)
-    exclude = count_ways_v1(amount,i+1)
-    return inculde + exclude
-
+    include = count_ways_v1(amount - DENOMS[i], i)
+    exclude = count_ways_v1(amount, i + 1)
+    return include + exclude
 
 
 def count_ways_v2(amount, i=0):
     """Giải pháp 2: cùng kết quả với giải pháp 1, cách làm khác và nhanh hơn rõ rệt; 3.000.000đ trong 1 giây."""
-    if i>= len(DENOMS) or amount < 0:
-            return 0
-    elif amount==0:
+    if i >= len(DENOMS) or amount < 0:
+        return 0
+    elif amount == 0:
         return 1
-    dp = [0]*(amount+1)
+    dp = [0] * (amount + 1)
     dp[0] = 1
     for j in DENOMS[i:]:
-        for x in range(j,amount+1):
-            dp[x]+=dp[x-j]
+        for x in range(j, amount + 1):
+            dp[x] += dp[x - j]
     return dp[amount]
 
 
 def fewest_notes(amount, i=0):
     """Phương án ít tờ nhất: list bộ (mệnh giá, số tờ) theo mệnh giá giảm dần, bỏ mệnh giá 0 tờ.
     Lấy nhiều nhất có thể tờ mệnh giá lớn rồi đổi phần còn lại. Đệ quy trên các mệnh giá, không vòng lặp."""
-    if amount == 0 or i>=len(DENOMS):
+    if amount == 0 or i >= len(DENOMS):
         return []
     coin = DENOMS[i]
-    count = amount//coin
-    rest = amount%coin
-    left_amount = fewest_notes(rest,i+1)
-    if count>0:
-        return [(coin,count)]+left_amount
+    count = amount // coin
+    rest = amount % coin
+    left_amount = fewest_notes(rest, i + 1)
+    if count > 0:
+        return [(coin, count)] + left_amount
     else:
         return left_amount
 
@@ -76,7 +75,7 @@ def benchmark(amounts, number=1):
             lambda: count_ways_v2(i),
             number=number
         )
-        milisecs_v1 = round(secs_v1*1000/number,3)
-        milisecs_v2 = round(secs_v2*1000/number,3)
-        rows.append((i,milisecs_v1,milisecs_v2))
+        milisecs_v1 = round(secs_v1 * 1000 / number, 3)
+        milisecs_v2 = round(secs_v2 * 1000 / number, 3)
+        rows.append((i, milisecs_v1, milisecs_v2))
     return rows
