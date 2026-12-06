@@ -62,7 +62,6 @@ def fewest_notes(amount, i=0):
     else:
         return left_amount
 
-print(fewest_notes(50000))
 
 def benchmark(amounts, number=1):
     """Với từng số tiền: đo bằng timeit một lần count_ways_v1 và một lần count_ways_v2 (xóa cache trước nếu có).
